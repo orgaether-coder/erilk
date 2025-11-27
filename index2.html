@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Score Overlay</title>
+
+<!-- ฟอนต์เดิม Fredoka One -->
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        overflow: hidden;
+        font-family: 'Fredoka One', sans-serif;
+    }
+
+    #wrapper {
+        display: flex;
+        align-items: center;
+        font-size: 82px;
+        font-weight: 900;
+        text-shadow: 
+            5px 5px 0px #000000,
+            8px 8px 15px rgba(0,0,0,0.7);
+    }
+
+    #slash, #maxScore {
+        color: white; /* ← ใส่สีขาวให้ / และ 5 */
+    }
+
+    .pop {
+        transform: scale(1.25);
+    }
+</style>
+</head>
+
+<body>
+
+<div id="wrapper">
+    <span id="score">0</span>
+    <span id="slash">/</span>
+    <span id="maxScore">5</span>
+</div>
+
+<script>
+    let score = 0;
+    const scoreEl = document.getElementById("score");
+
+    // ฟังก์ชันเปลี่ยนสีคะแนนหลัก
+    function applyColor(value) {
+        if (value < 0) {
+            scoreEl.style.color = "#ff2b2b"; // แดง
+        } else {
+            scoreEl.style.color = "#2bff2b"; // เขียว
+        }
+    }
+
+    // โหลดคะแนนล่าสุด
+    if (localStorage.getItem("savedScore")) {
+        score = parseInt(localStorage.getItem("savedScore"));
+        scoreEl.textContent = score;
+        applyColor(score);
+    } else {
+        applyColor(score);
+    }
+
+    function saveScore() {
+        localStorage.setItem("savedScore", score);
+    }
+
+    function popEffect() {
+        scoreEl.classList.add("pop");
+        setTimeout(() => scoreEl.classList.remove("pop"), 150);
+    }
+
+    function updateScore(amount) {
+        score += amount;
+        scoreEl.textContent = score;
+        applyColor(score);
+        popEffect();
+        saveScore();
+    }
+
+    // Hotkeys
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowUp") updateScore(+1);
+        if (e.key === "ArrowDown") updateScore(-1);
+        if (e.key === "0") {
+            score = 0;
+            scoreEl.textContent = 0;
+            applyColor(score);
+            popEffect();
+            saveScore();
+        }
+    });
+</script>
+
+</body>
+</html>
